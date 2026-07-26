@@ -1,0 +1,2170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crimora AI</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    >
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script src="https://unpkg.com/cytoscape@3.29.2/dist/cytoscape.min.js"></script>
+
+    <style>
+        html {
+            min-height: 100%;
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Inter, Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            overflow-x: hidden;
+            overflow-y: auto;
+            background: #07111f;
+            color: #f8fafc;
+        }
+
+        button,
+        textarea,
+        select {
+            font: inherit;
+        }
+
+        .app {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            min-height: 100vh;
+            height: auto;
+        }
+
+        .sidebar {
+            position: sticky;
+            top: 0;
+            align-self: start;
+            height: 100vh;
+            padding: 24px 18px;
+            background: #0b1728;
+            border-right: 1px solid #1e293b;
+        }
+
+        .brand {
+            margin-bottom: 34px;
+        }
+
+        .brand h1 {
+            color: #38bdf8;
+            font-size: 25px;
+        }
+
+        .brand p {
+            margin-top: 6px;
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        .nav-button {
+            display: block;
+            width: 100%;
+            margin-bottom: 9px;
+            padding: 13px 15px;
+            border: none;
+            border-radius: 9px;
+            background: transparent;
+            color: #cbd5e1;
+            text-align: left;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .nav-button:hover,
+        .nav-button.active {
+            background: #0ea5e9;
+            color: #ffffff;
+        }
+
+        .main {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            height: 72px;
+            padding: 0 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #091525;
+            border-bottom: 1px solid #1e293b;
+        }
+
+        .topbar h2 {
+            font-size: 19px;
+        }
+
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #86efac;
+            font-size: 13px;
+        }
+
+        .status-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #22c55e;
+        }
+
+        .content {
+            flex: 1;
+            min-height: 0;
+            padding: 24px;
+            overflow-x: hidden;
+            overflow-y: visible;
+        }
+
+        .page {
+            display: none;
+            min-height: 100%;
+            height: auto;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .chat-panel {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: #0b1728;
+            border: 1px solid #1e293b;
+            border-radius: 16px;
+        }
+
+        .chat-header {
+            padding: 20px 22px;
+            border-bottom: 1px solid #1e293b;
+        }
+
+        .chat-header h3 {
+            font-size: 17px;
+        }
+
+        .chat-header p {
+            margin-top: 6px;
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        .messages {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+        }
+
+        .message {
+            display: flex;
+            margin-bottom: 22px;
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .bubble {
+            max-width: 78%;
+            padding: 14px 16px;
+            border-radius: 13px;
+            line-height: 1.55;
+            white-space: pre-wrap;
+            font-size: 14px;
+        }
+
+        .assistant .bubble {
+            background: #132238;
+            border: 1px solid #24364e;
+        }
+
+        .user .bubble {
+            background: #0284c7;
+        }
+
+        .source-box {
+            margin-top: 12px;
+            padding: 12px;
+            border-radius: 9px;
+            background: #091525;
+            color: #bae6fd;
+            font-size: 12px;
+        }
+
+        .input-area {
+            display: flex;
+            gap: 12px;
+            padding: 18px;
+            border-top: 1px solid #1e293b;
+        }
+
+        textarea {
+            flex: 1;
+            height: 52px;
+            padding: 14px;
+            resize: none;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            outline: none;
+            background: #091525;
+            color: #ffffff;
+        }
+
+        textarea:focus {
+            border-color: #38bdf8;
+        }
+
+        .send-button {
+            width: 110px;
+            border: none;
+            border-radius: 10px;
+            background: #0ea5e9;
+            color: #ffffff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .send-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .welcome {
+            padding: 42px 20px;
+            color: #94a3b8;
+            text-align: center;
+        }
+
+        .welcome h2 {
+            margin-bottom: 10px;
+            color: #ffffff;
+        }
+
+        .suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 22px;
+        }
+
+        .suggestion {
+            padding: 10px 13px;
+            border: 1px solid #334155;
+            border-radius: 20px;
+            background: #101f33;
+            color: #cbd5e1;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .section-header {
+            margin-bottom: 22px;
+        }
+
+        .section-header h3 {
+            font-size: 22px;
+        }
+
+        .section-header p {
+            margin-top: 7px;
+            color: #94a3b8;
+            font-size: 14px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            padding: 19px;
+            background: #0b1728;
+            border: 1px solid #1e293b;
+            border-radius: 14px;
+        }
+
+        .card-label {
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        .card-value {
+            margin-top: 8px;
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .card-subtitle {
+            margin-top: 5px;
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .chart-card {
+            min-height: 340px;
+            padding: 18px;
+            background: #0b1728;
+            border: 1px solid #1e293b;
+            border-radius: 14px;
+        }
+
+        .chart-card.wide {
+            grid-column: 1 / -1;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 280px;
+        }
+
+        .hotspot-layout {
+            height: 100%;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 320px;
+            gap: 18px;
+        }
+
+        .map-card,
+        .hotspot-list-card {
+            overflow: hidden;
+            background: #0b1728;
+            border: 1px solid #1e293b;
+            border-radius: 16px;
+        }
+
+        #crimeMap {
+            width: 100%;
+            height: 100%;
+            min-height: 600px;
+        }
+
+        .hotspot-list-card {
+            padding: 18px;
+            overflow-y: auto;
+        }
+
+        .hotspot-item {
+            margin-bottom: 10px;
+            padding: 13px;
+            background: #101f33;
+            border: 1px solid #24364e;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .network-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 330px;
+            gap: 18px;
+            height: 100%;
+        }
+
+        .network-main-card,
+        .network-side-card {
+            background: #0b1728;
+            border: 1px solid #1e293b;
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .network-main-card {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .network-toolbar {
+            padding: 18px;
+            border-bottom: 1px solid #1e293b;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .network-toolbar p {
+            color: #94a3b8;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .network-controls {
+            display: flex;
+            gap: 9px;
+        }
+
+        .network-controls select,
+        .network-controls button,
+        .forecast-controls select,
+        .forecast-controls button {
+            padding: 9px 11px;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            background: #101f33;
+            color: #ffffff;
+        }
+
+        .network-controls button,
+        .forecast-controls button {
+            background: #0ea5e9;
+            border: none;
+            cursor: pointer;
+        }
+
+        #networkGraph {
+            flex: 1;
+            min-height: 620px;
+            width: 100%;
+        }
+
+        .network-side-card {
+            padding: 18px;
+            overflow-y: auto;
+        }
+
+        .network-stat {
+            display: flex;
+            justify-content: space-between;
+            background: #101f33;
+            border: 1px solid #24364e;
+            padding: 12px;
+            border-radius: 9px;
+            margin-bottom: 9px;
+            font-size: 13px;
+        }
+
+        .network-stat span {
+            color: #94a3b8;
+        }
+
+        .repeat-title {
+            margin-top: 22px;
+            margin-bottom: 14px;
+        }
+
+        .repeat-offender-item {
+            padding: 11px;
+            margin-bottom: 9px;
+            border-radius: 9px;
+            background: #101f33;
+            border: 1px solid #24364e;
+        }
+
+        .repeat-name {
+            font-weight: 600;
+        }
+
+        .repeat-meta {
+            color: #94a3b8;
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        .node-details {
+            margin-top: 22px;
+            padding: 14px;
+            background: #091525;
+            border: 1px solid #24364e;
+            border-radius: 10px;
+        }
+
+        .node-details p {
+            margin-top: 7px;
+            color: #94a3b8;
+            line-height: 1.5;
+            font-size: 13px;
+        }
+
+        .forecast-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding: 16px;
+            background: #0b1728;
+            border: 1px solid #1e293b;
+            border-radius: 14px;
+        }
+
+        .forecast-controls select {
+            min-width: 190px;
+        }
+
+        .forecast-table-card {
+            margin-top: 18px;
+            padding: 18px;
+            background: #0b1728;
+            border: 1px solid #1e293b;
+            border-radius: 14px;
+            overflow-x: auto;
+        }
+
+        .forecast-table-card h4 {
+            margin-bottom: 14px;
+        }
+
+        .forecast-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px;
+        }
+
+        .forecast-table th,
+        .forecast-table td {
+            padding: 12px;
+            border-bottom: 1px solid #1e293b;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        .forecast-table th {
+            color: #94a3b8;
+            font-weight: 600;
+        }
+
+        .risk-badge {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .risk-high {
+            color: #fecaca;
+            background: rgba(239, 68, 68, 0.18);
+        }
+
+        .risk-medium {
+            color: #fde68a;
+            background: rgba(234, 179, 8, 0.18);
+        }
+
+        .risk-low {
+            color: #bbf7d0;
+            background: rgba(34, 197, 94, 0.18);
+        }
+
+        .empty-page {
+            height: 100%;
+            display: grid;
+            place-items: center;
+            background: #0b1728;
+            border: 1px solid #1e293b;
+            border-radius: 16px;
+            color: #94a3b8;
+            text-align: center;
+        }
+
+        @media (max-width: 1050px) {
+            .cards {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .chart-grid,
+            .hotspot-layout,
+            .network-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .chart-card.wide {
+                grid-column: auto;
+            }
+        }
+
+        @media (max-width: 800px) {
+            body {
+                overflow: auto;
+            }
+
+            .app {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                display: none;
+            }
+
+            .cards {
+                grid-template-columns: 1fr;
+            }
+
+            .content {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="app">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <h1>Crimora AI</h1>
+            <p>Karnataka Crime Intelligence Platform</p>
+        </div>
+
+        <button class="nav-button active"
+                data-page="chatPage"
+                data-title="Investigator Intelligence Workspace">
+            AI Crime Assistant
+        </button>
+
+        <button class="nav-button"
+                data-page="analyticsPage"
+                data-title="Crime Analytics Dashboard">
+            Crime Analytics
+        </button>
+
+        <button class="nav-button"
+                data-page="hotspotPage"
+                data-title="Crime Hotspot Intelligence">
+            Hotspot Map
+        </button>
+
+        <button class="nav-button"
+                data-page="networkPage"
+                data-title="Criminal Network Analysis">
+            Criminal Network
+        </button>
+
+        <button class="nav-button"
+                data-page="forecastPage"
+                data-title="Crime Forecasting">
+            Crime Forecasting
+        </button>
+
+        <button class="nav-button"
+                data-page="reportsPage"
+                data-title="Investigation Reports">
+            Reports
+        </button>
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <h2 id="pageTitle">
+                Investigator Intelligence Workspace
+            </h2>
+
+            <div class="status">
+                <span class="status-dot"></span>
+                System online
+            </div>
+        </header>
+
+        <section class="content">
+
+            <div class="page active" id="chatPage">
+                <div class="chat-panel">
+
+                    <div class="chat-header">
+                        <h3>Crimora Crime Assistant</h3>
+
+                        <p>
+                            Ask questions about FIRs, crimes, victims,
+                            evidence, locations and investigation status.
+                        </p>
+                    </div>
+
+                    <div class="messages" id="messages">
+                        <div class="welcome" id="welcome">
+                            <h2>
+                                How can Crimora assist your investigation?
+                            </h2>
+
+                            <p>
+                                Answers are grounded in records stored in
+                                the Crimora database.
+                            </p>
+
+                            <div class="suggestions">
+                                <button
+                                    class="suggestion"
+                                    onclick="useSuggestion(
+                                        'Show homicide cases in Chennai'
+                                    )"
+                                >
+                                    Homicide cases
+                                </button>
+
+                                <button
+                                    class="suggestion"
+                                    onclick="useSuggestion(
+                                        'Show closed burglary cases in Pune'
+                                    )"
+                                >
+                                    Closed burglary cases
+                                </button>
+
+                                <button
+                                    class="suggestion"
+                                    onclick="useSuggestion(
+                                        'Summarize FIR IND-CRIME-0000002'
+                                    )"
+                                >
+                                    Summarize FIR
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="input-area">
+
+                        <select
+                            id="chatLanguage"
+                            style="
+                                width: 120px;
+                                padding: 10px;
+                                border: 1px solid #334155;
+                                border-radius: 10px;
+                                background: #091525;
+                                color: white;
+                            "
+                        >
+                            <option value="en">English</option>
+                            <option value="kn">ಕನ್ನಡ</option>
+                        </select>
+
+                        <button
+                            type="button"
+                            onclick="startVoiceInput()"
+                            title="Voice input"
+                            style="
+                                width: 52px;
+                                border: 1px solid #334155;
+                                border-radius: 10px;
+                                background: #101f33;
+                                color: white;
+                                cursor: pointer;
+                                font-size: 20px;
+                            "
+                        >
+                            🎙
+                        </button>
+
+                        <textarea
+                            id="question"
+                            placeholder="Ask Crimora AI..."
+                        ></textarea>
+
+                        <button
+                            class="send-button"
+                            id="sendButton"
+                            onclick="sendQuestion()"
+                        >
+                            Send
+                        </button>
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="page" id="analyticsPage">
+                <div class="section-header">
+                    <h3>Crime Analytics</h3>
+                    <p>
+                        Explore crime distribution, investigation status,
+                        locations, weapons and monthly trends.
+                    </p>
+                </div>
+
+                <div class="cards">
+                    <div class="card">
+                        <div class="card-label">Total Crime Records</div>
+                        <div class="card-value" id="totalCrimes">—</div>
+                        <div class="card-subtitle">Available records</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-label">Open Cases</div>
+                        <div class="card-value" id="openCases">—</div>
+                        <div class="card-subtitle">Under investigation</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-label">Closed Cases</div>
+                        <div class="card-value" id="closedCases">—</div>
+                        <div class="card-subtitle">Completed cases</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-label">Closure Rate</div>
+                        <div class="card-value" id="closureRate">—</div>
+                        <div class="card-subtitle">Closed-case percentage</div>
+                    </div>
+                </div>
+
+                <div class="chart-grid">
+                    <div class="chart-card">
+                        <h4>Top Crime Types</h4>
+                        <div class="chart-wrapper">
+                            <canvas id="crimeTypeChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <h4>Top Cities</h4>
+                        <div class="chart-wrapper">
+                            <canvas id="districtChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <h4>Investigation Status</h4>
+                        <div class="chart-wrapper">
+                            <canvas id="statusChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <h4>Weapon Information</h4>
+                        <div class="chart-wrapper">
+                            <canvas id="weaponChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card wide">
+                        <h4>Monthly Crime Trend</h4>
+                        <div class="chart-wrapper">
+                            <canvas id="monthlyChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="page" id="hotspotPage">
+                <div class="hotspot-layout">
+                    <div class="map-card">
+                        <div id="crimeMap"></div>
+                    </div>
+
+                    <div class="hotspot-list-card">
+                        <h3>City Risk Summary</h3>
+                        <div id="hotspotList">
+                            Loading hotspot intelligence...
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="page" id="networkPage">
+                <div class="network-layout">
+
+                    <div class="network-main-card">
+                        <div class="network-toolbar">
+
+                            <div>
+                                <h3>Criminal Network Analysis</h3>
+                                <p>
+                                    Explore links between FIRs, offenders,
+                                    victims, cities, weapons and crimes.
+                                </p>
+                            </div>
+
+                            <div class="network-controls">
+                                <select id="networkLimit">
+                                    <option value="15">15 cases</option>
+                                    <option value="25" selected>25 cases</option>
+                                    <option value="40">40 cases</option>
+                                    <option value="60">60 cases</option>
+                                </select>
+
+                                <button onclick="loadNetwork(true)">
+                                    Refresh
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="networkGraph"></div>
+                    </div>
+
+                    <div class="network-side-card">
+                        <h3>Network Summary</h3>
+
+                        <div class="network-stat">
+                            <span>Total Nodes</span>
+                            <strong id="networkNodes">—</strong>
+                        </div>
+
+                        <div class="network-stat">
+                            <span>Total Links</span>
+                            <strong id="networkEdges">—</strong>
+                        </div>
+
+                        <div class="network-stat">
+                            <span>Cases Analysed</span>
+                            <strong id="networkCases">—</strong>
+                        </div>
+
+                        <div class="network-stat">
+                            <span>Repeat Offenders</span>
+                            <strong id="networkRepeat">—</strong>
+                        </div>
+
+                        <h3 class="repeat-title">
+                            Repeat-Offender Risk
+                        </h3>
+
+                        <div id="repeatOffenderList">
+                            Loading network intelligence...
+                        </div>
+
+                        <div class="node-details" id="nodeDetails">
+                            <h3>Selected Node</h3>
+                            <p>Click a graph node to inspect it.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="page" id="forecastPage">
+                <div class="section-header">
+                    <h3>Crime Forecasting</h3>
+                    <p>
+                        Analyse historical trends and identify districts
+                        with higher predicted crime risk.
+                    </p>
+                </div>
+
+                <div class="forecast-controls">
+                    <select id="forecastState">
+                        <option value="">All States</option>
+                    </select>
+
+                    <select id="forecastCrimeType">
+                        <option value="">All Crime Types</option>
+                    </select>
+
+                    <select id="forecastLimit">
+                        <option value="10">Top 10 districts</option>
+                        <option value="15" selected>Top 15 districts</option>
+                        <option value="25">Top 25 districts</option>
+                    </select>
+
+                    <button onclick="loadForecast(true)">
+                        Apply Filters
+                    </button>
+                </div>
+
+                <div class="cards">
+                    <div class="card">
+                        <div class="card-label">Latest Data Year</div>
+                        <div class="card-value" id="forecastLatestYear">—</div>
+                        <div class="card-subtitle">Most recent historical year</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-label">Forecast Year</div>
+                        <div class="card-value" id="forecastYear">—</div>
+                        <div class="card-subtitle">Prediction period</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-label">Reported Cases</div>
+                        <div class="card-value" id="forecastTotalReported">—</div>
+                        <div class="card-subtitle">Latest-year reported cases</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-label">High-Risk Districts</div>
+                        <div class="card-value" id="forecastHighRisk">—</div>
+                        <div class="card-subtitle">Districts requiring attention</div>
+                    </div>
+                </div>
+
+                <div class="chart-grid">
+                    <div class="chart-card">
+                        <h4>Historical Crime Trend</h4>
+                        <div class="chart-wrapper">
+                            <canvas id="forecastHistoricalChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <h4>Predicted Cases by District</h4>
+                        <div class="chart-wrapper">
+                            <canvas id="forecastDistrictChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card wide">
+                        <h4>Latest-Year Crime Categories</h4>
+                        <div class="chart-wrapper">
+                            <canvas id="forecastCrimeTypeChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="forecast-table-card">
+                    <h4>District Risk Intelligence</h4>
+
+                    <table class="forecast-table">
+                        <thead>
+                            <tr>
+                                <th>State</th>
+                                <th>District</th>
+                                <th>Latest Cases</th>
+                                <th>Predicted Cases</th>
+                                <th>Expected Growth</th>
+                                <th>Crime Rate</th>
+                                <th>Chargesheet Rate</th>
+                                <th>Conviction Rate</th>
+                                <th>Risk Score</th>
+                                <th>Risk Level</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="forecastTableBody">
+                            <tr>
+                                <td colspan="10">
+                                    Open Crime Forecasting to load predictions.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="page" id="reportsPage">
+
+                <div class="section-header">
+                    <h3>Investigation Reports</h3>
+
+                    <p>
+                        Generate downloadable case, analytics and forecasting
+                        reports from the Crimora AI platform.
+                    </p>
+                </div>
+
+                <div class="cards">
+
+                    <div class="card">
+                        <div class="card-label">
+                            Case Intelligence Report
+                        </div>
+
+                        <div class="card-value">
+                            FIR PDF
+                        </div>
+
+                        <div class="card-subtitle">
+                            Enter a crime-record ID and download its complete
+                            case summary.
+                        </div>
+
+                        <input
+                            id="caseReportId"
+                            type="number"
+                            min="1"
+                            value="1"
+                            style="
+                                width: 100%;
+                                margin-top: 18px;
+                                padding: 11px;
+                                border-radius: 8px;
+                                border: 1px solid #334155;
+                                background: #091525;
+                                color: white;
+                            "
+                        >
+
+                        <button
+                            onclick="downloadCaseReport()"
+                            style="
+                                width: 100%;
+                                margin-top: 10px;
+                                padding: 11px;
+                                border: none;
+                                border-radius: 8px;
+                                background: #0ea5e9;
+                                color: white;
+                                cursor: pointer;
+                            "
+                        >
+                            Download Case Report
+                        </button>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-label">
+                            Crime Analytics Report
+                        </div>
+
+                        <div class="card-value">
+                            Analytics PDF
+                        </div>
+
+                        <div class="card-subtitle">
+                            Export database statistics, case status and sample
+                            crime records.
+                        </div>
+
+                        <button
+                            onclick="downloadAnalyticsReport()"
+                            style="
+                                width: 100%;
+                                margin-top: 46px;
+                                padding: 11px;
+                                border: none;
+                                border-radius: 8px;
+                                background: #0ea5e9;
+                                color: white;
+                                cursor: pointer;
+                            "
+                        >
+                            Download Analytics Report
+                        </button>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-label">
+                            Crime Forecast Report
+                        </div>
+
+                        <div class="card-value">
+                            Forecast PDF
+                        </div>
+
+                        <div class="card-subtitle">
+                            Export predicted district cases, growth estimates
+                            and risk levels.
+                        </div>
+
+                        <button
+                            onclick="downloadForecastReport()"
+                            style="
+                                width: 100%;
+                                margin-top: 46px;
+                                padding: 11px;
+                                border: none;
+                                border-radius: 8px;
+                                background: #0ea5e9;
+                                color: white;
+                                cursor: pointer;
+                            "
+                        >
+                            Download Forecast Report
+                        </button>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+    </main>
+</div>
+
+<script>
+    const messages = document.getElementById("messages");
+    const questionInput = document.getElementById("question");
+    const sendButton = document.getElementById("sendButton");
+    const pageTitle = document.getElementById("pageTitle");
+
+    let analyticsLoaded = false;
+    let hotspotLoaded = false;
+    let networkLoaded = false;
+    let forecastLoaded = false;
+    let forecastFiltersLoaded = false;
+
+    let crimeMap = null;
+    let hotspotLayer = null;
+    let networkGraph = null;
+
+    const charts = {};
+
+    Chart.defaults.color = "#cbd5e1";
+    Chart.defaults.borderColor =
+        "rgba(148, 163, 184, 0.12)";
+
+    document
+        .querySelectorAll(".nav-button")
+        .forEach(button => {
+            button.addEventListener("click", async () => {
+                document
+                    .querySelectorAll(".nav-button")
+                    .forEach(item => {
+                        item.classList.remove("active");
+                    });
+
+                document
+                    .querySelectorAll(".page")
+                    .forEach(page => {
+                        page.classList.remove("active");
+                    });
+
+                button.classList.add("active");
+
+                const pageId = button.dataset.page;
+
+                document
+                    .getElementById(pageId)
+                    .classList.add("active");
+
+                pageTitle.textContent = button.dataset.title;
+
+                if (
+                    pageId === "analyticsPage" &&
+                    !analyticsLoaded
+                ) {
+                    await loadAnalytics();
+                }
+
+                if (
+                    pageId === "hotspotPage" &&
+                    !hotspotLoaded
+                ) {
+                    await loadHotspots();
+                }
+
+                if (
+                    pageId === "networkPage" &&
+                    !networkLoaded
+                ) {
+                    await loadNetwork();
+                }
+
+                if (
+                    pageId === "forecastPage" &&
+                    !forecastLoaded
+                ) {
+                    await loadForecastFilters();
+                    await loadForecast();
+                }
+
+                if (pageId === "hotspotPage" && crimeMap) {
+                    setTimeout(() => {
+                        crimeMap.invalidateSize();
+                    }, 200);
+                }
+
+                if (pageId === "networkPage" && networkGraph) {
+                    setTimeout(() => {
+                        networkGraph.resize();
+                        networkGraph.fit();
+                    }, 200);
+                }
+            });
+        });
+
+    questionInput.addEventListener(
+        "keydown",
+        event => {
+            if (
+                event.key === "Enter" &&
+                !event.shiftKey
+            ) {
+                event.preventDefault();
+                sendQuestion();
+            }
+        }
+    );
+
+    function useSuggestion(question) {
+        questionInput.value = question;
+        sendQuestion();
+    }
+
+    function addMessage(content, role, sources = []) {
+        const welcome = document.getElementById("welcome");
+
+        if (welcome) {
+            welcome.remove();
+        }
+
+        const wrapper = document.createElement("div");
+        wrapper.className = `message ${role}`;
+
+        const bubble = document.createElement("div");
+        bubble.className = "bubble";
+        bubble.textContent = content;
+
+        if (sources.length > 0) {
+            const sourceBox = document.createElement("div");
+            sourceBox.className = "source-box";
+
+            sourceBox.textContent =
+                "Sources: " +
+                sources
+                    .map(item => item.fir_number)
+                    .join(", ");
+
+            bubble.appendChild(sourceBox);
+        }
+
+        wrapper.appendChild(bubble);
+        messages.appendChild(wrapper);
+
+        messages.scrollTop = messages.scrollHeight;
+
+        return wrapper;
+    }
+
+    async function sendQuestion() {
+        const question = questionInput.value.trim();
+
+        if (!question) {
+            return;
+        }
+
+        addMessage(question, "user");
+
+        questionInput.value = "";
+        sendButton.disabled = true;
+        sendButton.textContent = "Thinking...";
+
+        const loadingMessage = addMessage(
+            "Searching crime records and preparing an answer...",
+            "assistant"
+        );
+
+        try {
+            const response = await fetch(
+                "/api/chat/ask",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        question: question,
+                        session_id: "crimora-web-session",
+                        language: document.getElementById(
+                            "chatLanguage"
+                        ).value
+                    })
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error(
+                    `Request failed: ${response.status}`
+                );
+            }
+
+            const data = await response.json();
+
+            loadingMessage.remove();
+
+            addMessage(
+                data.answer,
+                "assistant",
+                data.sources || []
+            );
+
+        } catch (error) {
+            loadingMessage.remove();
+
+            addMessage(
+                "Unable to connect to Crimora AI. " +
+                error.message,
+                "assistant"
+            );
+
+        } finally {
+            sendButton.disabled = false;
+            sendButton.textContent = "Send";
+        }
+    }
+
+    function formatNumber(value) {
+        return Number(value || 0).toLocaleString();
+    }
+
+    function escapeHtml(value) {
+        const element = document.createElement("div");
+        element.textContent = value ?? "";
+        return element.innerHTML;
+    }
+
+    function createChart(id, type, labels, values, options = {}) {
+        if (charts[id]) {
+            charts[id].destroy();
+        }
+
+        charts[id] = new Chart(
+            document.getElementById(id),
+            {
+                type: type,
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: "Cases",
+                            data: values
+                        }
+                    ]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    ...options
+                }
+            }
+        );
+    }
+
+    async function loadAnalytics() {
+        const response = await fetch(
+            "/api/analytics/summary"
+        );
+
+        const data = await response.json();
+
+        document.getElementById(
+            "totalCrimes"
+        ).textContent = formatNumber(data.total_crimes);
+
+        document.getElementById(
+            "openCases"
+        ).textContent = formatNumber(data.open_cases);
+
+        document.getElementById(
+            "closedCases"
+        ).textContent = formatNumber(data.closed_cases);
+
+        document.getElementById(
+            "closureRate"
+        ).textContent = `${data.closure_rate}%`;
+
+        createChart(
+            "crimeTypeChart",
+            "bar",
+            data.top_crime_types.map(item => item.name),
+            data.top_crime_types.map(item => item.count),
+            {
+                indexAxis: "y",
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        );
+
+        createChart(
+            "districtChart",
+            "bar",
+            data.top_districts.map(item => item.name),
+            data.top_districts.map(item => item.count),
+            {
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        );
+
+        createChart(
+            "statusChart",
+            "doughnut",
+            ["Open", "Closed"],
+            [data.open_cases, data.closed_cases]
+        );
+
+        createChart(
+            "weaponChart",
+            "pie",
+            data.top_weapons.map(item => item.name),
+            data.top_weapons.map(item => item.count)
+        );
+
+        createChart(
+            "monthlyChart",
+            "line",
+            data.monthly_trend.map(item => item.month),
+            data.monthly_trend.map(item => item.count)
+        );
+
+        analyticsLoaded = true;
+    }
+
+    async function loadHotspots() {
+        const response = await fetch("/api/hotspots/");
+        const data = await response.json();
+
+        renderHotspotMap(data.hotspots || []);
+        renderHotspotList(data.hotspots || []);
+
+        hotspotLoaded = true;
+    }
+
+    function renderHotspotMap(hotspots) {
+        if (!crimeMap) {
+            crimeMap = L
+                .map("crimeMap")
+                .setView([22.5937, 78.9629], 5);
+
+            L.tileLayer(
+                "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+                {
+                    maxZoom: 18,
+                    attribution:
+                        "&copy; OpenStreetMap contributors"
+                }
+            ).addTo(crimeMap);
+
+            hotspotLayer = L
+                .layerGroup()
+                .addTo(crimeMap);
+        }
+
+        hotspotLayer.clearLayers();
+
+        hotspots.forEach(item => {
+            const color =
+                item.risk_level === "High"
+                    ? "#ef4444"
+                    : item.risk_level === "Medium"
+                    ? "#eab308"
+                    : "#22c55e";
+
+            L.circleMarker(
+                [item.latitude, item.longitude],
+                {
+                    radius: Math.max(
+                        10,
+                        Math.min(
+                            30,
+                            item.crime_count / 15
+                        )
+                    ),
+                    color: color,
+                    fillColor: color,
+                    fillOpacity: 0.65
+                }
+            )
+            .addTo(hotspotLayer)
+            .bindPopup(
+                `<strong>${escapeHtml(item.city)}</strong><br>` +
+                `${formatNumber(item.crime_count)} crimes<br>` +
+                `${escapeHtml(item.risk_level)} risk`
+            );
+        });
+
+        setTimeout(() => {
+            crimeMap.invalidateSize();
+        }, 200);
+    }
+
+    function renderHotspotList(hotspots) {
+        const container =
+            document.getElementById("hotspotList");
+
+        container.innerHTML = "";
+
+        hotspots.forEach(item => {
+            const card = document.createElement("div");
+            card.className = "hotspot-item";
+
+            card.innerHTML = `
+                <strong>${escapeHtml(item.city)}</strong>
+                <p>${formatNumber(item.crime_count)} records</p>
+                <p>${escapeHtml(item.risk_level)} risk</p>
+            `;
+
+            card.addEventListener("click", () => {
+                crimeMap.setView(
+                    [item.latitude, item.longitude],
+                    9
+                );
+            });
+
+            container.appendChild(card);
+        });
+    }
+
+    async function loadNetwork(forceReload = false) {
+        if (networkLoaded && !forceReload) {
+            return;
+        }
+
+        const limit =
+            document.getElementById("networkLimit").value;
+
+        const response = await fetch(
+            `/api/network/?limit=${limit}`
+        );
+
+        if (!response.ok) {
+            throw new Error(
+                `Network request failed: ${response.status}`
+            );
+        }
+
+        const data = await response.json();
+
+        renderNetworkGraph(data);
+        renderNetworkSummary(data);
+
+        networkLoaded = true;
+    }
+
+    function renderNetworkGraph(data) {
+        const nodes = (data.nodes || []).map(node => ({
+            data: node
+        }));
+
+        const edges = (data.edges || []).map(
+            (edge, index) => ({
+                data: {
+                    id: `edge-${index}`,
+                    source: edge.source,
+                    target: edge.target,
+                    relation: edge.relation
+                }
+            })
+        );
+
+        if (networkGraph) {
+            networkGraph.destroy();
+        }
+
+        networkGraph = cytoscape({
+            container:
+                document.getElementById("networkGraph"),
+
+            elements: [
+                ...nodes,
+                ...edges
+            ],
+
+            style: [
+                {
+                    selector: "node",
+                    style: {
+                        "label": "data(label)",
+                        "font-size": "9px",
+                        "color": "#ffffff",
+                        "text-outline-width": 2,
+                        "text-outline-color": "#07111f",
+                        "background-color": "#64748b",
+                        "width": 36,
+                        "height": 36
+                    }
+                },
+                {
+                    selector: 'node[type = "offender"]',
+                    style: {
+                        "background-color": "#ef4444"
+                    }
+                },
+                {
+                    selector: 'node[type = "victim"]',
+                    style: {
+                        "background-color": "#f59e0b"
+                    }
+                },
+                {
+                    selector: 'node[type = "fir"]',
+                    style: {
+                        "background-color": "#0ea5e9",
+                        "shape": "round-rectangle",
+                        "width": 72
+                    }
+                },
+                {
+                    selector: 'node[type = "city"]',
+                    style: {
+                        "background-color": "#22c55e",
+                        "shape": "diamond"
+                    }
+                },
+                {
+                    selector: 'node[type = "weapon"]',
+                    style: {
+                        "background-color": "#a855f7",
+                        "shape": "triangle"
+                    }
+                },
+                {
+                    selector: 'node[type = "crime_type"]',
+                    style: {
+                        "background-color": "#14b8a6",
+                        "shape": "hexagon"
+                    }
+                },
+                {
+                    selector: "edge",
+                    style: {
+                        "width": 1.4,
+                        "line-color": "#475569",
+                        "target-arrow-color": "#475569",
+                        "target-arrow-shape": "triangle",
+                        "curve-style": "bezier"
+                    }
+                }
+            ],
+
+            layout: {
+                name: "cose",
+                animate: true,
+                padding: 30,
+                nodeRepulsion: 9500,
+                idealEdgeLength: 95
+            }
+        });
+
+        networkGraph.on("tap", "node", event => {
+            showNodeDetails(
+                event.target.data()
+            );
+        });
+    }
+
+    function renderNetworkSummary(data) {
+        const summary = data.summary || {};
+
+        document.getElementById(
+            "networkNodes"
+        ).textContent = summary.total_nodes || 0;
+
+        document.getElementById(
+            "networkEdges"
+        ).textContent = summary.total_edges || 0;
+
+        document.getElementById(
+            "networkCases"
+        ).textContent = summary.total_cases || 0;
+
+        document.getElementById(
+            "networkRepeat"
+        ).textContent = summary.repeat_offenders || 0;
+
+        const container =
+            document.getElementById("repeatOffenderList");
+
+        container.innerHTML = "";
+
+        (data.repeat_offenders || []).forEach(
+            offender => {
+                const item =
+                    document.createElement("div");
+
+                item.className =
+                    "repeat-offender-item";
+
+                item.innerHTML = `
+                    <div class="repeat-name">
+                        ${escapeHtml(offender.name)}
+                    </div>
+
+                    <div class="repeat-meta">
+                        ${offender.case_count}
+                        linked cases
+                    </div>
+
+                    <div class="repeat-meta">
+                        ${escapeHtml(offender.risk_level)} risk
+                    </div>
+                `;
+
+                container.appendChild(item);
+            }
+        );
+    }
+
+    function showNodeDetails(node) {
+        const container =
+            document.getElementById("nodeDetails");
+
+        const lines = Object.entries(node)
+            .filter(([key]) => key !== "id")
+            .map(([key, value]) => `
+                <p>
+                    <strong>
+                        ${escapeHtml(key.replaceAll("_", " "))}:
+                    </strong>
+                    ${escapeHtml(value)}
+                </p>
+            `)
+            .join("");
+
+        container.innerHTML = `
+            <h3>Selected Node</h3>
+            ${lines}
+        `;
+    }
+
+    async function loadForecastFilters() {
+        if (forecastFiltersLoaded) {
+            return;
+        }
+
+        const response = await fetch(
+            "/api/forecast/filters"
+        );
+
+        if (!response.ok) {
+            throw new Error(
+                `Forecast filter request failed: ${response.status}`
+            );
+        }
+
+        const data = await response.json();
+
+        const stateSelect =
+            document.getElementById("forecastState");
+
+        const crimeTypeSelect =
+            document.getElementById("forecastCrimeType");
+
+        (data.states || []).forEach(state => {
+            const option = document.createElement("option");
+            option.value = state;
+            option.textContent = state;
+            stateSelect.appendChild(option);
+        });
+
+        (data.crime_types || []).forEach(crimeType => {
+            const option = document.createElement("option");
+            option.value = crimeType;
+            option.textContent = crimeType;
+            crimeTypeSelect.appendChild(option);
+        });
+
+        forecastFiltersLoaded = true;
+    }
+
+    async function loadForecast(forceReload = false) {
+        if (forecastLoaded && !forceReload) {
+            return;
+        }
+
+        const state =
+            document.getElementById("forecastState").value;
+
+        const crimeType =
+            document.getElementById("forecastCrimeType").value;
+
+        const limit =
+            document.getElementById("forecastLimit").value;
+
+        const params = new URLSearchParams();
+
+        if (state) {
+            params.set("state", state);
+        }
+
+        if (crimeType) {
+            params.set("crime_type", crimeType);
+        }
+
+        params.set("limit", limit);
+
+        const response = await fetch(
+            `/api/forecast/summary?${params.toString()}`
+        );
+
+        if (!response.ok) {
+            throw new Error(
+                `Forecast request failed: ${response.status}`
+            );
+        }
+
+        const data = await response.json();
+
+        renderForecastSummary(data);
+        renderForecastCharts(data);
+        renderForecastTable(data.district_forecasts || []);
+
+        forecastLoaded = true;
+    }
+
+    function renderForecastSummary(data) {
+        const summary = data.summary || {};
+
+        document.getElementById(
+            "forecastLatestYear"
+        ).textContent = summary.latest_year ?? "—";
+
+        document.getElementById(
+            "forecastYear"
+        ).textContent = summary.forecast_year ?? "—";
+
+        document.getElementById(
+            "forecastTotalReported"
+        ).textContent = formatNumber(
+            summary.total_reported
+        );
+
+        document.getElementById(
+            "forecastHighRisk"
+        ).textContent = formatNumber(
+            summary.high_risk_districts
+        );
+    }
+
+    function renderForecastCharts(data) {
+        const historical =
+            data.historical_trend || [];
+
+        const districts =
+            data.district_forecasts || [];
+
+        const crimeTypes =
+            data.crime_types || [];
+
+        if (charts.forecastHistoricalChart) {
+            charts.forecastHistoricalChart.destroy();
+        }
+
+        charts.forecastHistoricalChart = new Chart(
+            document.getElementById(
+                "forecastHistoricalChart"
+            ),
+            {
+                type: "line",
+                data: {
+                    labels: historical.map(
+                        item => item.year
+                    ),
+                    datasets: [
+                        {
+                            label: "Cases Reported",
+                            data: historical.map(
+                                item => item.cases_reported
+                            ),
+                            tension: 0.25
+                        },
+                        {
+                            label: "Chargesheeted",
+                            data: historical.map(
+                                item => item.chargesheeted
+                            ),
+                            tension: 0.25
+                        },
+                        {
+                            label: "Convictions",
+                            data: historical.map(
+                                item => item.convictions
+                            ),
+                            tension: 0.25
+                        }
+                    ]
+                },
+                options: {
+                    maintainAspectRatio: false
+                }
+            }
+        );
+
+        createChart(
+            "forecastDistrictChart",
+            "bar",
+            districts.map(
+                item => `${item.district}, ${item.state}`
+            ),
+            districts.map(
+                item => item.predicted_cases
+            ),
+            {
+                indexAxis: "y",
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        );
+
+        createChart(
+            "forecastCrimeTypeChart",
+            "bar",
+            crimeTypes.map(
+                item => item.crime_type
+            ),
+            crimeTypes.map(
+                item => item.cases_reported
+            ),
+            {
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        );
+    }
+
+    function renderForecastTable(districts) {
+        const body =
+            document.getElementById("forecastTableBody");
+
+        body.innerHTML = "";
+
+        if (!districts.length) {
+            body.innerHTML = `
+                <tr>
+                    <td colspan="10">
+                        No forecast data matched the selected filters.
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        districts.forEach(item => {
+            const row = document.createElement("tr");
+
+            const riskClass =
+                `risk-${String(item.risk_level).toLowerCase()}`;
+
+            row.innerHTML = `
+                <td>${escapeHtml(item.state)}</td>
+                <td>${escapeHtml(item.district)}</td>
+                <td>${formatNumber(item.latest_cases)}</td>
+                <td>${formatNumber(item.predicted_cases)}</td>
+                <td>${Number(item.expected_growth_percentage).toFixed(2)}%</td>
+                <td>${Number(item.crime_rate_per_100k).toFixed(2)}</td>
+                <td>${Number(item.chargesheet_rate).toFixed(2)}%</td>
+                <td>${Number(item.conviction_rate).toFixed(2)}%</td>
+                <td>${Number(item.risk_score).toFixed(2)}</td>
+                <td>
+                    <span class="risk-badge ${riskClass}">
+                        ${escapeHtml(item.risk_level)}
+                    </span>
+                </td>
+            `;
+
+            body.appendChild(row);
+        });
+    }
+    function downloadCaseReport() {
+        const crimeId = document
+            .getElementById("caseReportId")
+            .value;
+
+        if (!crimeId || Number(crimeId) < 1) {
+            alert("Enter a valid crime-record ID.");
+            return;
+        }
+
+        window.open(
+            `/api/reports/case/${crimeId}`,
+            "_blank"
+        );
+    }
+
+    function downloadAnalyticsReport() {
+        window.open(
+            "/api/reports/analytics",
+            "_blank"
+        );
+    }
+
+    function downloadForecastReport() {
+        window.open(
+            "/api/reports/forecast",
+            "_blank"
+        );
+    }
+
+    function startVoiceInput() {
+        const SpeechRecognition =
+            window.SpeechRecognition ||
+            window.webkitSpeechRecognition;
+
+        if (!SpeechRecognition) {
+            alert(
+                "Voice recognition is not supported in this browser. " +
+                "Use Google Chrome or Microsoft Edge."
+            );
+            return;
+        }
+
+        const language = document
+            .getElementById("chatLanguage")
+            .value;
+
+        const recognition = new SpeechRecognition();
+
+        recognition.lang =
+            language === "kn"
+                ? "kn-IN"
+                : "en-IN";
+
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
+
+        const sendButton =
+            document.getElementById("sendButton");
+
+        sendButton.textContent = "Listening...";
+        sendButton.disabled = true;
+
+        recognition.onresult = event => {
+            const transcript =
+                event.results[0][0].transcript;
+
+            document.getElementById(
+                "question"
+            ).value = transcript;
+        };
+
+        recognition.onerror = event => {
+            alert(
+                "Voice recognition error: " +
+                event.error
+            );
+        };
+
+        recognition.onend = () => {
+            sendButton.textContent = "Send";
+            sendButton.disabled = false;
+
+            const question = document
+                .getElementById("question")
+                .value
+                .trim();
+
+            if (question) {
+                sendQuestion();
+            }
+        };
+
+        recognition.start();
+    }
+
+</script>
+</body>
+</html>

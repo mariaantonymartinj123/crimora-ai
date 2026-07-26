@@ -1,0 +1,356 @@
+.settings-page {
+  display: grid;
+  gap: 16px;
+}
+
+.settings-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.settings-header > div {
+  max-width: 900px;
+}
+
+.settings-header span,
+.settings-card-header span {
+  color: #a58cff;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+}
+
+.settings-header h2 {
+  margin: 7px 0 8px;
+  font-size: clamp(28px, 3vw, 40px);
+  letter-spacing: -0.8px;
+}
+
+.settings-header p {
+  margin: 0;
+  color: #8fa5bd;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.settings-header > button {
+  min-height: 42px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #fff;
+  background: #10243a;
+  border: 1px solid #294866;
+  border-radius: 10px;
+}
+
+.settings-error {
+  padding: 13px 15px;
+  color: #ffc3ca;
+  background: rgba(240, 93, 105, 0.1);
+  border: 1px solid rgba(240, 93, 105, 0.32);
+  border-radius: 11px;
+}
+
+.settings-main-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.settings-column {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+}
+
+.settings-card {
+  padding: 16px;
+  background:
+    radial-gradient(circle at 80% 0%, rgba(116, 72, 255, 0.07), transparent 35%),
+    linear-gradient(145deg, #0c1b2e, #081522);
+  border: 1px solid #223a55;
+  border-radius: 14px;
+}
+
+.settings-card-header {
+  margin-bottom: 15px;
+  padding-bottom: 13px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  border-bottom: 1px solid #20364f;
+}
+
+.settings-card-header h3 {
+  margin: 5px 0 0;
+  font-size: 17px;
+}
+
+.settings-card-icon,
+.settings-health-icon {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  color: #c7b5ff;
+  background: rgba(116, 72, 255, 0.12);
+  border: 1px solid rgba(116, 72, 255, 0.25);
+  border-radius: 11px;
+}
+
+.settings-profile {
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #091827;
+  border: 1px solid #203852;
+  border-radius: 11px;
+}
+
+.settings-profile-avatar {
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  color: #d2c4ff;
+  background: rgba(116, 72, 255, 0.13);
+  border: 1px solid rgba(116, 72, 255, 0.28);
+  border-radius: 14px;
+}
+
+.settings-profile strong,
+.settings-profile span,
+.settings-profile small {
+  display: block;
+}
+
+.settings-profile strong {
+  font-size: 14px;
+}
+
+.settings-profile span {
+  margin-top: 4px;
+  color: #8fa5bd;
+  font-size: 10px;
+}
+
+.settings-profile small {
+  margin-top: 4px;
+  color: #647b92;
+  font-size: 9px;
+}
+
+.settings-info-grid {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.settings-info-row {
+  min-height: 70px;
+  padding: 11px;
+  background: #091827;
+  border: 1px solid #203852;
+  border-radius: 9px;
+}
+
+.settings-info-row span,
+.settings-info-row strong {
+  display: block;
+}
+
+.settings-info-row span {
+  color: #8197ad;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+}
+
+.settings-info-row strong {
+  margin-top: 7px;
+  font-size: 11px;
+}
+
+.settings-field {
+  display: block;
+  margin-bottom: 13px;
+}
+
+.settings-field > span {
+  display: block;
+  margin-bottom: 7px;
+  color: #8fa5bd;
+  font-size: 10px;
+}
+
+.settings-field select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 11px;
+  color: #fff;
+  background: #06111e;
+  border: 1px solid #29415e;
+  border-radius: 10px;
+  outline: none;
+}
+
+.settings-toggle-row {
+  min-height: 72px;
+  padding: 11px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  border-bottom: 1px solid #20364f;
+}
+
+.settings-toggle-row strong,
+.settings-toggle-row span {
+  display: block;
+}
+
+.settings-toggle-row strong {
+  font-size: 12px;
+}
+
+.settings-toggle-row div > span {
+  margin-top: 4px;
+  color: #8197ad;
+  font-size: 9px;
+  line-height: 1.45;
+}
+
+.settings-toggle {
+  width: 48px;
+  height: 27px;
+  padding: 3px;
+  display: flex;
+  justify-content: flex-start;
+  background: #10243a;
+  border: 1px solid #294866;
+  border-radius: 999px;
+}
+
+.settings-toggle > span {
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: #8197ad;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.settings-toggle.active {
+  background: rgba(116, 72, 255, 0.22);
+  border-color: rgba(116, 72, 255, 0.42);
+}
+
+.settings-toggle.active > span {
+  transform: translateX(20px);
+  background: #9f82ff;
+}
+
+.settings-save-button {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 14px;
+  color: #fff;
+  font-weight: 800;
+  background: linear-gradient(135deg, #7448ff, #397ed4);
+  border: 0;
+  border-radius: 10px;
+}
+
+.settings-health-list,
+.settings-security-list {
+  display: grid;
+  gap: 9px;
+}
+
+.settings-health-row,
+.settings-security-row {
+  padding: 11px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #091827;
+  border: 1px solid #203852;
+  border-radius: 10px;
+}
+
+.settings-health-row > div:nth-child(2) {
+  flex: 1;
+}
+
+.settings-health-row strong,
+.settings-health-row span,
+.settings-security-row strong,
+.settings-security-row span {
+  display: block;
+}
+
+.settings-health-row strong,
+.settings-security-row strong {
+  font-size: 11px;
+}
+
+.settings-health-row span,
+.settings-security-row span {
+  margin-top: 4px;
+  color: #8197ad;
+  font-size: 9px;
+  line-height: 1.45;
+}
+
+.settings-health-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.settings-health-dot.online {
+  background: #21c58c;
+  box-shadow: 0 0 0 4px rgba(33, 197, 140, 0.08);
+}
+
+.settings-health-dot.offline {
+  background: #f05d69;
+  box-shadow: 0 0 0 4px rgba(240, 93, 105, 0.08);
+}
+
+.settings-security-row {
+  align-items: flex-start;
+}
+
+.settings-security-row > svg {
+  color: #c7b5ff;
+  flex: 0 0 auto;
+}
+
+@media (max-width: 900px) {
+  .settings-main-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .settings-header {
+    flex-direction: column;
+  }
+
+  .settings-header > button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .settings-info-grid {
+    grid-template-columns: 1fr;
+  }
+}

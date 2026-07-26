@@ -1,0 +1,251 @@
+.alerts-page {
+  display: grid;
+  gap: 16px;
+}
+
+.alerts-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.alerts-header > div {
+  max-width: 900px;
+}
+
+.alerts-header span {
+  color: #a58cff;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+}
+
+.alerts-header h2 {
+  margin: 7px 0 8px;
+  font-size: clamp(28px, 3vw, 40px);
+  letter-spacing: -0.8px;
+}
+
+.alerts-header p {
+  margin: 0;
+  color: #8fa5bd;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.alerts-header > button {
+  min-height: 42px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #fff;
+  background: #10243a;
+  border: 1px solid #294866;
+  border-radius: 10px;
+}
+
+.alerts-error {
+  padding: 13px 15px;
+  color: #ffc3ca;
+  background: rgba(240, 93, 105, 0.1);
+  border: 1px solid rgba(240, 93, 105, 0.32);
+  border-radius: 11px;
+}
+
+.alerts-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.alerts-kpi-card {
+  min-height: 104px;
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: linear-gradient(145deg, #0d1e32, #091624);
+  border: 1px solid #223a55;
+  border-radius: 14px;
+}
+
+.alerts-kpi-icon {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: #c7b5ff;
+  background: rgba(116, 72, 255, 0.12);
+  border: 1px solid rgba(116, 72, 255, 0.25);
+  border-radius: 12px;
+}
+
+.alerts-kpi-card span,
+.alerts-kpi-card strong {
+  display: block;
+}
+
+.alerts-kpi-card span {
+  color: #8298ae;
+  font-size: 9px;
+}
+
+.alerts-kpi-card strong {
+  margin-top: 5px;
+  font-size: 22px;
+}
+
+.alerts-filter-bar {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+}
+
+.alerts-filter-bar button {
+  min-height: 38px;
+  padding: 0 13px;
+  color: #b5c4d4;
+  background: #0a1929;
+  border: 1px solid #223a55;
+  border-radius: 9px;
+  text-transform: capitalize;
+}
+
+.alerts-filter-bar button.active {
+  color: #fff;
+  font-weight: 800;
+  background: linear-gradient(135deg, #7448ff, #397ed4);
+  border-color: transparent;
+}
+
+.alerts-list {
+  display: grid;
+  gap: 11px;
+}
+
+.alert-card {
+  padding: 15px;
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+  gap: 12px;
+  background: linear-gradient(145deg, #0c1b2e, #081522);
+  border: 1px solid #223a55;
+  border-left-width: 4px;
+  border-radius: 13px;
+}
+
+.alert-card.low {
+  border-left-color: #21c58c;
+}
+
+.alert-card.medium {
+  border-left-color: #e4b53d;
+}
+
+.alert-card.high {
+  border-left-color: #f58b4c;
+}
+
+.alert-card.critical {
+  border-left-color: #f05d69;
+}
+
+.alert-card-icon {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  color: #c7b5ff;
+  background: rgba(116, 72, 255, 0.12);
+  border: 1px solid rgba(116, 72, 255, 0.25);
+  border-radius: 11px;
+}
+
+.alert-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.alert-card-top span {
+  color: #a58cff;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+.alert-card-top h3 {
+  margin: 5px 0 0;
+  font-size: 16px;
+}
+
+.alert-score {
+  padding: 7px 9px;
+  color: #fff;
+  background: #10243a;
+  border: 1px solid #294866;
+  border-radius: 9px;
+  font-weight: 800;
+  font-size: 11px;
+}
+
+.alert-card-content > p {
+  margin: 10px 0;
+  color: #9bb0c5;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.alert-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  color: #72879c;
+  font-size: 9px;
+}
+
+.alerts-empty {
+  min-height: 300px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 10px;
+  color: #8197ad;
+  text-align: center;
+  background: linear-gradient(145deg, #0c1b2e, #081522);
+  border: 1px solid #223a55;
+  border-radius: 15px;
+}
+
+.alerts-empty h3 {
+  margin: 5px 0 0;
+  color: #fff;
+}
+
+.alerts-empty p {
+  margin: 0;
+}
+
+@media (max-width: 1000px) {
+  .alerts-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .alerts-header {
+    flex-direction: column;
+  }
+
+  .alerts-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .alert-card {
+    grid-template-columns: 1fr;
+  }
+}

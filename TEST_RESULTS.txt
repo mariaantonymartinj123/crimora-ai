@@ -1,0 +1,15 @@
+CRIMORA AI INTEGRATION TEST RESULTS
+
+Backend import: PASSED
+Python syntax compilation: PASSED
+GET /health: 200
+GET /api/analytics/summary: 200
+GET /api/crimes/?limit=1: 200
+GET /api/chat/health: 200
+Frontend API paths audited against FastAPI routes: MATCHED
+
+The trained ML pipeline, Ollama service, chat router, forecast service, database,
+and datasets were not retrained or replaced. See PRESERVATION_MANIFEST.txt.
+
+The final package intentionally excludes node_modules, venv, __pycache__, and .pyc
+because they are machine-specific. Run npm install and create/use your Windows venv.

@@ -1,0 +1,11 @@
+CRIMORA AI PRESERVATION MANIFEST
+
+The following ML / Generative AI files were copied byte-for-byte from the uploaded project:
+
+models/crime_forecast/ncrb_crime_forecast_pipeline.pkl  SHA256=0ef1a0cbe735b817a3bc07fd9a753b1baaf399bfa4587e75383004f572bf3fc4
+models/crime_forecast/training_metrics.txt  SHA256=b41c9352079ca969e75543f3d87d1f4cdb1b76a95d767c7aed4f8808345ce5c8
+backend/services/ollama_service.py  SHA256=583f62248bfc2144a82fe1d606a2b5300e0b59baa7e262108bf2c525f06518d5
+backend/routers/chat.py  SHA256=2b1cab62bc144d0fc7c855034120f368cef3a4929c09779069d6ca8db4917183
+backend/services/crime_forecast_service.py  SHA256=fbe3a4db052351a6e5f4f709f684e388adbbff47cb179dd36f2aec10a078087f
+
+All files inside data/ were preserved. No model retraining was performed.

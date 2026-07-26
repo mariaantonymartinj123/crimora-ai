@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crimora AI — Karnataka Crime Intelligence Platform</title>
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="/frontend/styles.css">
+
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script defer src="https://unpkg.com/cytoscape@3.29.2/dist/cytoscape.min.js"></script>
+  <script defer src="/frontend/app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="crest">KA</div>
+        <div>
+          <h1>Crimora AI</h1>
+          <p>Karnataka Crime Intelligence</p>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-item active" data-page="dashboardPage">Dashboard</button>
+        <button class="nav-item" data-page="chatPage">AI Crime Assistant</button>
+        <button class="nav-item" data-page="investigationPage">FIR Investigation</button>
+        <button class="nav-item" data-page="networkPage">Criminal Network</button>
+        <button class="nav-item" data-page="forecastPage">Crime Forecasting</button>
+        <button class="nav-item" data-page="reportsPage">Reports</button>
+        <a class="nav-item nav-link" href="/docs" target="_blank">Swagger API</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <span class="status-dot"></span>
+        <span id="backendStatus">Checking backend...</span>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h2 id="pageTitle">Intelligence Dashboard</h2>
+          <p>Operational, analytical and preventive policing workspace</p>
+        </div>
+        <div class="top-actions">
+          <button class="ghost-btn" onclick="refreshCurrentPage()">Refresh</button>
+          <span class="session-chip">Session: <b id="sessionLabel"></b></span>
+        </div>
+      </header>
+
+      <section class="content">
+        <section class="page active" id="dashboardPage">
+          <div class="hero">
+            <div>
+              <span class="eyebrow">Unified Police Intelligence</span>
+              <h3>One workspace for FIRs, evidence, networks, risk and forecasting</h3>
+              <p>Search records, inspect linked intelligence, generate reports and use AI-assisted decision support.</p>
+            </div>
+            <button class="primary-btn" onclick="openPage('chatPage')">Ask Crimora AI</button>
+          </div>
+
+          <div class="cards four">
+            <div class="metric-card">
+              <span>Total Crime Records</span>
+              <strong id="metricTotalCrimes">—</strong>
+              <small>Operational database</small>
+            </div>
+            <div class="metric-card">
+              <span>Open Cases</span>
+              <strong id="metricOpenCases">—</strong>
+              <small>Under investigation</small>
+            </div>
+            <div class="metric-card">
+              <span>Closed Cases</span>
+              <strong id="metricClosedCases">—</strong>
+              <small>Completed investigations</small>
+            </div>
+            <div class="metric-card">
+              <span>Closure Rate</span>
+              <strong id="metricClosureRate">—</strong>
+              <small>Case disposal efficiency</small>
+            </div>
+          </div>
+
+          <div class="grid two">
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h4>Top Crime Types</h4>
+                  <p>Distribution by offence category</p>
+                </div>
+              </div>
+              <div class="chart-box"><canvas id="crimeTypeChart"></canvas></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h4>Top Districts</h4>
+                  <p>Highest record volume</p>
+                </div>
+              </div>
+              <div class="chart-box"><canvas id="districtChart"></canvas></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="page" id="chatPage">
+          <div class="chat-layout">
+            <div class="chat-panel">
+              <div class="panel-head">
+                <div>
+                  <h4>Crimora Crime Assistant</h4>
+                  <p>Ask about FIRs, criminal history, risk alerts, networks and forecasts.</p>
+                </div>
+                <select id="chatLanguage" class="field compact">
+                  <option value="en">English</option>
+                  <option value="kn">ಕನ್ನಡ</option>
+                </select>
+              </div>
+
+              <div id="messages" class="messages">
+                <div class="welcome-card" id="welcomeCard">
+                  <h3>How can Crimora assist your investigation?</h3>
+                  <p>Try one of these examples.</p>
+                  <div class="suggestions">
+                    <button onclick="useSuggestion('Show everything related to FIR IND-CRIME-0000103')">Complete FIR</button>
+                    <button onclick="useSuggestion('Show risk alerts for FIR IND-CRIME-0000103')">Risk alerts</button>
+                    <button onclick="useSuggestion('Show the criminal network for FIR IND-CRIME-0000103')">Network</button>
+                    <button onclick="useSuggestion('Predict crime in BANGALORE COMMR., KARNATAKA for 2015')">Forecast</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="chat-input">
+                <button class="icon-btn" onclick="startVoiceInput()" title="Voice input">🎙</button>
+                <textarea id="questionInput" placeholder="Ask Crimora AI..."></textarea>
+                <button id="sendButton" class="primary-btn" onclick="sendQuestion()">Send</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="page" id="investigationPage">
+          <div class="section-title">
+            <div>
+              <h3>Unified FIR Investigation</h3>
+              <p>Load all linked intelligence for a single FIR.</p>
+            </div>
+          </div>
+
+          <div class="search-bar">
+            <input id="firInput" class="field" value="IND-CRIME-0000103" placeholder="Enter FIR number">
+            <button class="primary-btn" onclick="loadInvestigation()">Load Investigation</button>
+            <button class="ghost-btn" onclick="downloadInvestigationReport()">Download PDF</button>
+          </div>
+
+          <div id="investigationSummary" class="cards four"></div>
+
+          <div class="grid two">
+            <div class="panel">
+              <div class="panel-head"><h4>Risk Alert</h4></div>
+              <div id="riskAlertBox" class="empty-state">Load an FIR to view risk intelligence.</div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><h4>Investigation Timeline</h4></div>
+              <div id="timelineBox" class="list-box"></div>
+            </div>
+          </div>
+
+          <div class="tabs">
+            <button class="tab active" data-tab="vehiclesTab">Vehicles</button>
+            <button class="tab" data-tab="cctvTab">CCTV</button>
+            <button class="tab" data-tab="transactionsTab">Transactions</button>
+            <button class="tab" data-tab="cdrTab">CDR</button>
+            <button class="tab" data-tab="victimsTab">Victims</button>
+          </div>
+
+          <div class="tab-panel active" id="vehiclesTab"></div>
+          <div class="tab-panel" id="cctvTab"></div>
+          <div class="tab-panel" id="transactionsTab"></div>
+          <div class="tab-panel" id="cdrTab"></div>
+          <div class="tab-panel" id="victimsTab"></div>
+        </section>
+
+        <section class="page" id="networkPage">
+          <div class="section-title">
+            <div>
+              <h3>Criminal Network Analysis</h3>
+              <p>Visualize relationships across FIRs, people, phones, accounts, vehicles and evidence.</p>
+            </div>
+          </div>
+
+          <div class="search-bar">
+            <input id="networkFirInput" class="field" value="IND-CRIME-0000103">
+            <button class="primary-btn" onclick="loadNetwork()">Build Network</button>
+          </div>
+
+          <div class="network-grid">
+            <div class="panel network-panel">
+              <div id="networkGraph"></div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><h4>Network Summary</h4></div>
+              <div id="networkSummary" class="list-box"></div>
+              <div id="nodeDetails" class="detail-box">Select a node to inspect details.</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="page" id="forecastPage">
+          <div class="section-title">
+            <div>
+              <h3>NCRB Crime Forecasting</h3>
+              <p>Generate district-level statistical forecasts from historical NCRB data.</p>
+            </div>
+          </div>
+
+          <div class="search-bar forecast-search">
+            <select id="forecastState" class="field" onchange="loadDistrictOptions()"></select>
+            <select id="forecastDistrict" class="field"></select>
+            <input id="forecastYear" class="field year-field" type="number" value="2015" min="2001" max="2100">
+            <button class="primary-btn" onclick="runForecast()">Predict</button>
+          </div>
+
+          <div class="cards four" id="forecastMetrics"></div>
+
+          <div class="grid two">
+            <div class="panel">
+              <div class="panel-head"><h4>Historical Trend</h4></div>
+              <div class="chart-box"><canvas id="forecastHistoryChart"></canvas></div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><h4>Prediction Summary</h4></div>
+              <div id="forecastSummary" class="list-box"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="page" id="reportsPage">
+          <div class="section-title">
+            <div>
+              <h3>Investigation Reports</h3>
+              <p>Generate downloadable PDF reports using the linked FIR intelligence.</p>
+            </div>
+          </div>
+
+          <div class="report-card">
+            <div>
+              <span class="eyebrow">PDF Investigation Report</span>
+              <h3>Complete FIR intelligence report</h3>
+              <p>Includes victims, timeline, vehicles, CCTV, suspicious transactions, CDR, network and risk alerts.</p>
+            </div>
+            <div class="report-actions">
+              <input id="reportFirInput" class="field" value="IND-CRIME-0000103">
+              <button class="primary-btn" onclick="downloadReportFromPage()">Generate & Download</button>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+</body>
+</html>

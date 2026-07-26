@@ -1,0 +1,30 @@
+{
+  "defaults": {
+    "project": 1,
+    "env": 1
+  },
+  "actives": {
+    "project": 1,
+    "env": 1
+  },
+  "projects": [
+    {
+      "idx": 1,
+      "id": "46574000000016001",
+      "name": "0Crimora-AI",
+      "domain": {
+        "id": "50044365744",
+        "name": "0crimora-ai-60080167704.development"
+      },
+      "timezone": "Asia/Kolkata",
+      "env": [
+        {
+          "idx": 1,
+          "id": "60080167704",
+          "name": "Development",
+          "type": 3
+        }
+      ]
+    }
+  ]
+}

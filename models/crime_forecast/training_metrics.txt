@@ -1,0 +1,6 @@
+NCRB Crime Forecast Model
+Rows: 10198
+Training rows: 8158
+Testing rows: 2040
+MAE: 383.5733
+R2: 0.9474
